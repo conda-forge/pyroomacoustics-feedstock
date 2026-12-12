@@ -2,8 +2,8 @@ schema_version: 1
 
 context:
   name: pyroomacoustics
-  version: "0.10.1"
-  build_number: 1
+  version: "0.11.0"
+  build_number: 0
 
 package:
   name: ${{ name|lower }}
@@ -11,7 +11,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-  sha256: 26aa7d680e68d0b947220026b95b1c5a05eee08f38c53ff49a7804672c0a2886
+  sha256: a0e84e28f80acc006a2a8a72e7ee6c563008d33b4cd01a9b9d7af46d9b9b04fd
   patches:
     - remove-build-deps-from-runtime-metadata.patch
     - use-system-cmake-dependencies.patch
