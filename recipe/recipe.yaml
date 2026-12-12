@@ -4,17 +4,55 @@ context:
   name: pyroomacoustics
   version: "0.11.0"
   build_number: 0
+  # The tinybvh commit external/CMakeLists.txt downloads its headers from.
+  tinybvh_commit: "58439efd892f6738f7ffc4e7fcf3cd50ecb9a3b2"
 
 package:
   name: ${{ name|lower }}
   version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-  sha256: a0e84e28f80acc006a2a8a72e7ee6c563008d33b4cd01a9b9d7af46d9b9b04fd
-  patches:
-    - remove-build-deps-from-runtime-metadata.patch
-    - use-system-cmake-dependencies.patch
+  - url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
+    sha256: a0e84e28f80acc006a2a8a72e7ee6c563008d33b4cd01a9b9d7af46d9b9b04fd
+    patches:
+      # Use conda-forge's eigen, nanoflann and pybind11 instead of FetchContent
+      # downloads, and the tinybvh headers below instead of a configure-time download.
+      # Keep while upstream has no option to use installed dependencies.
+      - use-system-cmake-dependencies.patch
+  # tinybvh (header-only, MIT) is not on conda-forge. These are the headers and
+  # hashes external/CMakeLists.txt pins; drop them once tinybvh is packaged.
+  - url: https://raw.githubusercontent.com/jbikker/tinybvh/${{ tinybvh_commit }}/tiny_bvh.h
+    sha256: 3e19ae7e4dd587d6392bf0fe61cc99efac765633ec1e565689a10a494495fdb7
+    file_name: tiny_bvh.h
+    target_directory: tinybvh
+  - url: https://raw.githubusercontent.com/jbikker/tinybvh/${{ tinybvh_commit }}/tiny_bvh_base.h
+    sha256: 60b9ae208661f2ec6910049678499cb00abf74fb4c7b9aa7805ff9f83879e187
+    file_name: tiny_bvh_base.h
+    target_directory: tinybvh
+    patches:
+      # Same MSVC C2131 workaround external/CMakeLists.txt applies (fixed on
+      # tinybvh's dev branch); drop with a tinybvh commit that has the fix.
+      - tinybvh-msvc-static-constexpr.patch
+  - url: https://raw.githubusercontent.com/jbikker/tinybvh/${{ tinybvh_commit }}/tiny_bvh_x86_float.h
+    sha256: 568cb93ff178e12a29e3c3be72f818190bb338f612ed08da3992ac1d356c0734
+    file_name: tiny_bvh_x86_float.h
+    target_directory: tinybvh
+  - url: https://raw.githubusercontent.com/jbikker/tinybvh/${{ tinybvh_commit }}/tiny_bvh_x86_double.h
+    sha256: aed9ffa75a06f667ac33dd0d37c6f6f0860395db36c804e334d9e17734a58f5f
+    file_name: tiny_bvh_x86_double.h
+    target_directory: tinybvh
+  - url: https://raw.githubusercontent.com/jbikker/tinybvh/${{ tinybvh_commit }}/tiny_bvh_arm_float.h
+    sha256: c6536e678bc12cb66751f77ffc939aac0b15a3fc4826beb6fc29d616fc601a86
+    file_name: tiny_bvh_arm_float.h
+    target_directory: tinybvh
+  - url: https://raw.githubusercontent.com/jbikker/tinybvh/${{ tinybvh_commit }}/tiny_bvh_arm_double.h
+    sha256: 941d0682af0c8cddc632b9284311b9b40d2bd83feeee8186059aa2a01a7075e0
+    file_name: tiny_bvh_arm_double.h
+    target_directory: tinybvh
+  - url: https://raw.githubusercontent.com/jbikker/tinybvh/${{ tinybvh_commit }}/LICENSE
+    sha256: f50e32f96aacf63d90362309a85de33d133192acb3fc9178c55e23cec92bc8dc
+    file_name: LICENSE
+    target_directory: tinybvh
 
 build:
   number: ${{ build_number }}
@@ -54,7 +92,7 @@ requirements:
     - nanoflann
     - ninja
     - numpy  # for global pinnings
-    - numpy >=1.13.0
+    - numpy >=1.21
     - pip
     - pybind11
     - python
@@ -64,7 +102,7 @@ requirements:
   run:
     # numpy has run exports
     - python
-    - scipy >=0.18.0
+    - scipy >=1.7
 
 tests:
   - python:
@@ -86,7 +124,9 @@ about:
   repository: https://github.com/LCAV/pyroomacoustics
   summary: Pyroomacoustics is a package for audio signal processing for indoor applications
   license: MIT
-  license_file: LICENSE
+  license_file:
+    - LICENSE
+    - tinybvh/LICENSE
 
 extra:
   recipe-maintainers:
