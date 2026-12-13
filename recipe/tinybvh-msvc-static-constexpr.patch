@@ -1,0 +1,13 @@
+diff --git a/tiny_bvh_base.h b/tiny_bvh_base.h
+index 576e5e7..6e6cd15 100644
+--- a/tiny_bvh_base.h
++++ b/tiny_bvh_base.h
+@@ -7608,7 +7608,7 @@ TEMPLATED_M Index MBVH<M, Float, Index>::BlockLayout( const uint32_t nodeBlocks,
+ TEMPLATED_M Index MBVH<M, Float, Index>::BlockLayoutParallel( const uint32_t tasks, const uint32_t nodeBlocks, const uint32_t leafBlocks, uint32_t* blocks, uint32_t* base, Index* order ) const
+ {
+ 	const uint32_t target = tasks * 16; // fewer than for the binary tree: wide trees have fewer nodes, and the levels above stay serial
+-	constexpr uint32_t maxDepth = 16, STACK = M * TINYBVH_STACK_SIZE + M + 1; // a walk keeps up to M entries per level
++	static constexpr uint32_t maxDepth = 16, STACK = M * TINYBVH_STACK_SIZE + M + 1; // a walk keeps up to M entries per level
+ 	auto interior = [&]( const Index c ) { return c != 0 && !mbvhNode[c].isLeaf(); };
+ 	// the subtrees: the interior nodes of the first level that has enough of them, in block order.
+ 	const uint32_t levelCap = M * target + M;

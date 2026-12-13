@@ -1,7 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 84d06a8..c693343 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -5,8 +5,9 @@ project(pyroomacoustics)
+@@ -8,8 +8,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
  # Find pybind11 (handled by external/CMakeLists.txt via FetchContent)
  set(PYBIND11_FINDPYTHON ON)
  
@@ -10,6 +11,12 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 +find_package(Eigen3 REQUIRED CONFIG)
 +find_package(nanoflann REQUIRED CONFIG)
 +find_package(pybind11 REQUIRED CONFIG)
++
++# tinybvh is header-only and not on conda-forge: the recipe adds the headers
++# that external/CMakeLists.txt would download, from the same commit, under tinybvh/.
++add_library(tinybvh INTERFACE)
++add_library(tinybvh::tinybvh ALIAS tinybvh)
++target_include_directories(tinybvh SYSTEM INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/tinybvh")
  
  # Source directory for libroom
  set(LIBROOM_SRC_DIR pyroomacoustics/libroom_src)
