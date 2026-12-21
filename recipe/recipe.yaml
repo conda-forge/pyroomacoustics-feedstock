@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: pyroomacoustics
-  version: "0.11.0"
+  version: "0.11.1"
   build_number: 0
   # The tinybvh commit external/CMakeLists.txt downloads its headers from.
   tinybvh_commit: "58439efd892f6738f7ffc4e7fcf3cd50ecb9a3b2"
@@ -13,7 +13,7 @@ package:
 
 source:
   - url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-    sha256: a0e84e28f80acc006a2a8a72e7ee6c563008d33b4cd01a9b9d7af46d9b9b04fd
+    sha256: 7d435d6cd0e60cb616a83940ba0d281b56a8f10da34141932311f68412527c69
     patches:
       # Use conda-forge's eigen, nanoflann and pybind11 instead of FetchContent
       # downloads, and the tinybvh headers below instead of a configure-time download.
